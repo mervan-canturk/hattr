@@ -54,7 +54,7 @@ Her faz sonunda: `just lint`, `just test` yeşil + elle deneme. Her faz ayrı co
 5. ✅ README'ye fork notu.
 6. Sonra: detach sonrası "`herdr` ile bağlan" ipucu metinleri `hattr` demeli (`session::local_attach_command`).
 
-### Faz 1 — Yayla veri modeli (~1 oturum)
+### Faz 1 — Yayla veri modeli (~1 oturum) ✅ `src/client/yayla.rs`, 10 test
 - `src/client/yayla/` modülü, dosya `state_dir()/client/yaylas.json`, `version` alanlı.
 - `Yayla { id, label, short (2 harf), color, active_profiles: Vec<ProfileId>, local_enabled: bool,
   workspace_ids: HashMap<EndpointId, Vec<WorkspaceId>>, overrides: YaylaOverrides }`
@@ -78,6 +78,27 @@ Her faz sonunda: `just lint`, `just test` yeşil + elle deneme. Her faz ayrı co
 - `config.toml`: global ayar aynen kalır, `[yayla.<id>]` tabloları override eder (cwd, shell, env, theme accent).
 - Pane açılırken env/cwd/shell yayla override'ından gelir.
 - Yayla yönetim ekranı (yeniden adlandır, renk, makine ata, sil), mevcut modal dili ile.
+
+### Faz 6 — Tünel: makine başına gömülü WireGuard (~4-6 oturum, Yayla'dan sonra)
+Amaç: sistem VPN'i açmadan, sadece o makinenin SSH trafiği WireGuard'dan geçsin.
+- herdr sistem `ssh`'ını çağırıyor ve kendi ssh config'ini yazıyor (`src/remote/attach.rs` `write_managed_ssh_config`).
+  Tünel buraya `ProxyCommand <hattr> wg-proxy <machine> %h %p` olarak girer, SSH kodu değişmez.
+- Motor: boringtun `noise::Tunn` (BSD-3) + smoltcp (0BSD), root/TUN gerektirmez. Yedek: Mullvad GotaTun (MPL-2.0).
+- `hattr tunnel import file.conf` standart wg-quick formatı; private key macOS Keychain'de.
+- **Anahtar başına tek tünel**: profil başına bir daemon, birden çok makine aynı tüneli paylaşır.
+- **Ayrı WireGuard peer şart**: sistem VPN'iyle aynı key kullanılırsa iki oturum birbirini düşürür.
+- Managed ssh config yazılamazsa tünelli makinede direkt bağlantıya düşmek YASAK (hard error).
+- Riskler: smoltcp TCP ayarı (MTU ~1420), tünel içi DNS (hedef IP önerilir), ConnectTimeout vs daemon soğuk başlangıç.
+- iPad/iPhone: kapsam dışı. Gerçekçi yol: WireGuard app + AllowedIPs sadece sunucu subnet'leri (split tunnel) + SSH app.
+
+### Faz 7 — Misafir erişimi (~1-2 oturum MVP)
+- `hattr guest invite --pane <id> --mode view|interactive --ttl 2h`
+- Sunucuda yeni OS kullanıcısı yok: host kullanıcısının `authorized_keys`'ine
+  `restrict,pty,expiry-time=...,command="hattr guest-serve <grant>"` satırı. Revoke = satırı sil + canlı oturumu öldür.
+- Misafir tek dosyalık bundle alır (key, known_hosts, host, komut); sadece `ssh -t` yeter.
+- Faz 6 ile: bundle sadece sshd portuna izinli kısıtlı bir WireGuard peer de taşıyabilir.
+- Uyarı: interactive + shell çalışan pane = sizin kullanıcınızla tam shell. Varsayılan view-only.
+- Workspace kapsamlı tam-UI misafir (sunucu tarafı yetki) sonraki iş: büyük, upstream'e çok dokunur, ayrı güvenlik incelemesi.
 
 ### Faz 5 — Cila (sonra)
 - CLI: `hattr yayla list|switch|new`.
