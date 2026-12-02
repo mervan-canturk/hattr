@@ -40,6 +40,7 @@ mod terminal_sessions;
 mod terminal_setup;
 mod timer;
 mod transport;
+mod yayla; // HATTR
 
 #[cfg(test)]
 use clipboard_forwarding::decode_clipboard_payload;
