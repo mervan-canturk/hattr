@@ -1,3 +1,7 @@
+> **HATTR** is a personal fork of [herdr](https://github.com/herdrdev/herdr) (Apache-2.0) adding **Yayla**:
+> switchable contexts that group workspaces, active machines and settings. Not affiliated with herdr.
+> See [HATTR_PLAN.md](HATTR_PLAN.md). Upstream issues/PRs for fork features must not be filed with herdr.
+
 # herdr
 
 

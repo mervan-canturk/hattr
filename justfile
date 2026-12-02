@@ -260,3 +260,18 @@ release $version $preview:
 # Print default config
 default-config:
     cargo run --release --locked -- --default-config
+
+# --- HATTR fork recipes ---
+zig_path := env_var_or_default("ZIG", env_var("HOME") + "/.local/zig/zig-aarch64-macos-0.16.0/zig")
+
+# Build release and install as `hattr` in ~/.local/bin
+install-hattr:
+    ZIG={{zig_path}} cargo build --release
+    mkdir -p {{env_var("HOME")}}/.local/bin
+    cp target/release/herdr {{env_var("HOME")}}/.local/bin/hattr
+    @echo "installed: ~/.local/bin/hattr"
+
+# Rebase the fork onto upstream herdr master
+upstream-sync:
+    git fetch upstream
+    git rebase upstream/master
