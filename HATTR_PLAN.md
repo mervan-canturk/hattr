@@ -105,6 +105,17 @@ Amaç: sistem VPN'i açmadan, sadece o makinenin SSH trafiği WireGuard'dan geç
 - Yaylalar arası workspace taşıma (sürükle/komut).
 - Ana pencere yeniden tasarımı (senin "ana windows" planın): ayrı bir plan.
 
+## 4b. Mobil uygulamalar ve upstream repo haritası (not, 2026-12-02)
+Kullanıcı notu: **mobil uygulamalar (iOS/iPadOS/Android) yol haritasında olacak.**
+herdrdev org'undaki repolar (hepsi Apache-2.0):
+- `herdr`: bu TUI, forkumuzun tabanı.
+- `herdr-core` (`hc`): hiçbir şey çizmeyen headless çekirdek, shell/agent/uygulamalardan kullanılır.
+- `herdr-app`: masaüstü uygulaması (Rust, GPU/Vulkan). "Spaces" kavramı var, Yayla ile örtüşebilir.
+- `herdr-layout-examples`, `herdr-nix`: yardımcı.
+Mobil uygulama kaynağı bu repolarda görünmüyor. Upstream core + app ayrımına gidiyor:
+mobil HATTR muhtemelen `herdr-core`'a bağlanan ayrı bir istemci olur. Ayrı araştırma: core API'si,
+herdr-app "spaces" modeli ve TUI'nin core'a geçiş takvimi (forkun tabanını etkileyebilir).
+
 ## 5. Açık sorular
 1. ~~Arka plan yayla bağlantıları~~ → **Karar: açık kalır** (bildirim + şeritte rozet).
 2. Bir workspace aynı anda iki yaylada görünebilsin mi?
